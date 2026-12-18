@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shortener</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234f46e5'/><path d='M13 19l6-6M11 15l-2 2a4 4 0 006 6l2-2M21 17l2-2a4 4 0 00-6-6l-2 2' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round'/></svg>">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="container">
+    <header class="masthead">
+      <h1>Shorten a link</h1>
+      <p class="lede">Paste a long URL to get a short one you can share and track.</p>
+    </header>
+
+    <form id="shorten-form" class="card form" novalidate>
+      <div class="row">
+        <label class="sr-only" for="url">Long URL</label>
+        <input id="url" name="url" type="url" placeholder="https://example.com/a/very/long/link" autocomplete="off" required autofocus>
+        <button type="submit" class="btn primary" id="submit-btn">Shorten</button>
+      </div>
+
+      <details class="options">
+        <summary>Options</summary>
+        <div class="option-grid">
+          <label>
+            <span>Custom alias</span>
+            <div class="prefixed">
+              <span class="prefix" id="alias-prefix"></span>
+              <input id="customCode" name="customCode" type="text" placeholder="my-link" maxlength="10" pattern="[A-Za-z0-9_\-]{3,10}" autocomplete="off">
+            </div>
+          </label>
+          <label>
+            <span>Expires</span>
+            <select id="expiresInDays" name="expiresInDays">
+              <option value="">Never</option>
+              <option value="1">After 1 day</option>
+              <option value="7">After 7 days</option>
+              <option value="30">After 30 days</option>
+              <option value="90">After 90 days</option>
+              <option value="365">After 1 year</option>
+            </select>
+          </label>
+        </div>
+      </details>
+
+      <p class="error" id="form-error" role="alert" hidden></p>
+    </form>
+
+    <section id="result" class="card result" hidden aria-live="polite">
+      <div class="result-main">
+        <a id="result-link" class="short-link" target="_blank" rel="noopener"></a>
+        <p id="result-original" class="muted truncate"></p>
+      </div>
+      <button class="btn" id="result-copy" type="button">Copy</button>
+    </section>
+
+    <section class="links">
+      <div class="links-head">
+        <h2>Your links</h2>
+        <span class="muted" id="links-count"></span>
+      </div>
+      <p class="empty muted" id="links-empty">Links you create in this browser will show up here.</p>
+      <ul id="links-list" class="link-list"></ul>
+    </section>
+  </main>
+
+  <template id="link-item">
+    <li class="card link-item">
+      <button class="link-summary" type="button" aria-expanded="false">
+        <span class="link-text">
+          <span class="link-code"></span>
+          <span class="link-original muted truncate"></span>
+        </span>
+        <span class="link-meta">
+          <span class="badge expiry" hidden></span>
+          <span class="clicks"><strong class="click-count">–</strong> <span class="muted">clicks</span></span>
+          <svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </button>
+      <div class="link-details" hidden>
+        <div class="chart-wrap">
+          <div class="chart-head">
+            <span class="muted">Last 30 days</span>
+            <span class="muted chart-total"></span>
+          </div>
+          <div class="chart" role="img"></div>
+        </div>
+        <div class="breakdowns">
+          <div><h3>Referrers</h3><ul class="bars referrers"></ul></div>
+          <div><h3>Devices</h3><ul class="bars devices"></ul></div>
+          <div><h3>Browsers</h3><ul class="bars browsers"></ul></div>
+        </div>
+        <div class="link-actions">
+          <span class="muted created"></span>
+          <span class="spacer"></span>
+          <button class="btn small copy" type="button">Copy</button>
+          <a class="btn small open" target="_blank" rel="noopener">Open</a>
+          <button class="btn small danger delete" type="button">Deactivate</button>
+        </div>
+      </div>
+    </li>
+  </template>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

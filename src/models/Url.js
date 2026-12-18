@@ -4,7 +4,8 @@ class Url{
     static async create({ shortCode, originalUrl, userId = null, expiresAt = null}){
         const query = `
             INSERT INTO urls (short_code, original_url, user_id, expires_at)
-            RETURNING id, short_code, original_url, created_at
+            VALUES ($1, $2, $3, $4)
+            RETURNING id, short_code, original_url, created_at, expires_at, click_count
             `;
             const values = [shortCode, originalUrl, userId, expiresAt];
             const result = await db.query(query, values);

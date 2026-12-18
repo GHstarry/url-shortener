@@ -1,5 +1,5 @@
 // base62 encoding approach using auto-incrementing ids
-const { lazy } = require("react");
+const crypto = require('crypto');
 
 const ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 const BASE = ALPHABET.length; // 62
@@ -21,9 +21,18 @@ function encode(num){
 function decode(str){
     let num = 0;
     for(const char of str){
-        num = num * base + ALPHABET.indexOf(char);
+        num = num * BASE + ALPHABET.indexOf(char);
     }
     return num;
 }
 
-module.exports = { encode, decode, ALPHABET };
+// generate a random base62 code (used for new short links)
+function randomCode(length = 7){
+    let code = '';
+    for(let i = 0; i < length; i++){
+        code += ALPHABET[crypto.randomInt(BASE)];
+    }
+    return code;
+}
+
+module.exports = { encode, decode, randomCode, ALPHABET };

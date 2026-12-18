@@ -4,7 +4,7 @@ CREATE TABLE urls (
     short_code VARCHAR(10) UNIQUE NOT NULL,
     original_url TEXT NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    expires_at TIMESTAMP WITH TIME ZONE
+    expires_at TIMESTAMP WITH TIME ZONE,
     user_id UUID, -- for authenticated users
     is_active BOOLEAN DEFAULT true,
     
@@ -19,4 +19,4 @@ CREATE INDEX idx_urls_short_code ON urls(short_code);
 CREATE INDEX idx_urls_user_id ON urls(user_id) WHERE user_id IS NOT NULL;
 
 -- index for expiration cleanup job
-CREATE INDEX idx_urls_expires_at ON url(expires_at) WHERE expires_at IS NOT NULL;
+CREATE INDEX idx_urls_expires_at ON urls(expires_at) WHERE expires_at IS NOT NULL;

@@ -1,7 +1,7 @@
 -- click table: stores every click event for analytics
 CREATE TABLE clicks(
     id BIGSERIAL PRIMARY KEY,
-    url_id BIGINT NOT NULL REFERENCES url(id) on DELETE CASCADE,
+    url_id BIGINT NOT NULL REFERENCES urls(id) on DELETE CASCADE,
     clicked_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
 
     -- request metadata
@@ -19,7 +19,7 @@ CREATE TABLE clicks(
     city VARCHAR(255),
 
     -- for deduplication/bot detection
-    fingerprint VARCHAR(64);
+    fingerprint VARCHAR(64)
 );
 
 

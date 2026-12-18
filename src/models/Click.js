@@ -16,10 +16,10 @@ class Click{
             clickData.ipAddress,
             clickData.userAgent,
             clickData.referrer,
-            clickData.broswer,
+            clickData.browser,
             clickData.os,
-            clickData.device_type,
-            clickData.country_code,
+            clickData.deviceType,
+            clickData.countryCode,
             clickData.city,
         ];
 
@@ -32,11 +32,11 @@ class Click{
         if(clicks.length === 0) return;
 
         const values = [];
-        const placeholders = clicks.maps((click, i) => {
+        const placeholders = clicks.map((click, i) => {
             const offset = i * 9;
             values.push(
                 click.urlId, click.ipAddress, click.userAgent, click.referrer,
-                click.broswer, click.os, click.device_type, click.country_code,
+                click.browser, click.os, click.deviceType, click.countryCode,
                 click.city
             );
             return `($${offset + 1}, $${offset + 2}, $${offset + 3}, $${offset + 4}, $${offset + 5}, $${offset + 6}, $${offset + 7}, $${offset + 8}, $${offset + 9})`;
@@ -56,14 +56,14 @@ class Click{
     static async getClicksByUrl(urlId, days = 30){
         const query = `
             SELECT
-                DATE_TRUNC('day', click_at) as date,
+                DATE_TRUNC('day', clicked_at) as date,
                 count(*) as clicks
             FROM clicks
-            WHERE url_id = $1 AND clicked_at > NOW() - INTERAL '${days} days'
+            WHERE url_id = $1 AND clicked_at > NOW() - $2 * INTERVAL '1 day'
             GROUP BY DATE_TRUNC('day', clicked_at)
             ORDER BY date
         `;
-        const result = await db.query(query, [urlId]);
+        const result = await db.query(query, [urlId, days]);
         return result.rows;
     }
 

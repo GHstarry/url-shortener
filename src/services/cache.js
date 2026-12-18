@@ -4,17 +4,20 @@ const CACHE_TTL = parseInt(process.env.CACHE_TTL_SECONDS) || 86400; // 24 hours
 
 const CACHE_PREFIX = 'url:';
 
+// cached value: { id, originalUrl, expiresAt } so redirects can record clicks
+// and honour expiry without touching the database
 class CacheService {
-    // get original URL from cache
+    // get URL mapping from cache
     static async get(shortCode){
         const key = CACHE_PREFIX + shortCode;
-        return await redis.get(key);
+        const value = await redis.get(key);
+        return value ? JSON.parse(value) : null;
     }
 
     // store URL mapping in cache
-    static async set(shortCode, originalUrl, ttl = CACHE_TTL){
+    static async set(shortCode, entry, ttl = CACHE_TTL){
         const key = CACHE_PREFIX + shortCode;
-        await redis.setEx(key, ttl, originalUrl);
+        await redis.setEx(key, ttl, JSON.stringify(entry));
     }
 
     // remove URL from cache (when deactivated)
@@ -27,9 +30,9 @@ class CacheService {
     static async setMany(mappings){
         const pipeline = redis.multi();
 
-        for(const{ shortCode, originalUrl } of mappings){
+        for(const{ shortCode, ...entry } of mappings){
             const key = CACHE_PREFIX + shortCode;
-            pipeline.setEx(key, CACHE_TTL, originalUrl);
+            pipeline.setEx(key, CACHE_TTL, JSON.stringify(entry));
         }
 
         await pipeline.exec();
